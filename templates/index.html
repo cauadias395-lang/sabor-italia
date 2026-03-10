@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pizzaria Sabor da Itália – A Melhor Pizza da Cidade{% endblock %}
+
+{% block conteudo %}
+
+<!-- ── HERO / BANNER ─────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Desde {{ info.fundacao }} • Tradição Italiana</p>
+    <h1 class="hero-title">
+      A Melhor Pizza<br /><em>da Cidade</em>
+    </h1>
+    <p class="hero-desc">
+      Massa artesanal fermentada 48 horas, ingredientes selecionados<br />
+      e forno a lenha a 450°C para uma experiência única.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('cardapio') }}" class="btn btn-primary btn-grande">
+        🍕 Ver Cardápio
+      </a>
+      <a href="{{ url_for('pedidos') }}" class="btn btn-outline btn-grande">
+        🛒 Fazer Pedido
+      </a>
+    </div>
+    <!-- Estatísticas rápidas -->
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">{{ 2024 - info.fundacao }}+</span>
+        <span>Anos de história</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">4.9★</span>
+        <span>Avaliação média</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">50+</span>
+        <span>Sabores únicos</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PIZZAS MAIS VENDIDAS ──────────────────────────────────────── -->
+<section class="secao-destaque">
+  <div class="container">
+    <div class="secao-header">
+      <p class="secao-tag">Favoritas do Público</p>
+      <h2 class="secao-titulo">Pizzas Mais Vendidas</h2>
+      <p class="secao-desc">As preferidas dos nossos clientes, assadas na hora para você</p>
+    </div>
+
+    <div class="pizzas-grid">
+      {% for pizza in pizzas_destaque %}
+      <div class="pizza-card">
+        <!-- Emoji representando a pizza -->
+        <div class="pizza-img">{{ pizza.emoji }}</div>
+        <div class="pizza-info">
+          <div class="pizza-header">
+            <h3>{{ pizza.nome }}</h3>
+            <span class="pizza-badge {{ pizza.categoria }}">{{ pizza.categoria.capitalize() }}</span>
+          </div>
+          <p>{{ pizza.descricao }}</p>
+          <div class="pizza-footer">
+            <span class="pizza-preco">R$ {{ "%.2f"|format(pizza.preco)|replace(".", ",") }}</span>
+            <a href="{{ url_for('pedidos') }}?pizza={{ pizza.id }}" class="btn btn-primary btn-sm">
+              + Pedir
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="ver-mais">
+      <a href="{{ url_for('cardapio') }}" class="btn btn-outline-dark">
+        Ver Cardápio Completo →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── DIFERENCIAIS ──────────────────────────────────────────────── -->
+<section class="diferenciais">
+  <div class="container">
+    <div class="secao-header">
+      <p class="secao-tag">Por que nos escolher</p>
+      <h2 class="secao-titulo">Nossa Qualidade</h2>
+    </div>
+    <div class="dif-grid">
+      <div class="dif-card">
+        <span class="dif-icon">🌾</span>
+        <h3>Massa Artesanal</h3>
+        <p>Preparada diariamente com farinha italiana tipo 00 e fermentação natural de 48 horas.</p>
+      </div>
+      <div class="dif-card">
+        <span class="dif-icon">🍅</span>
+        <h3>Ingredientes Frescos</h3>
+        <p>Tomates San Marzano, mozzarella di bufala e temperos frescos selecionados diariamente.</p>
+      </div>
+      <div class="dif-card">
+        <span class="dif-icon">🔥</span>
+        <h3>Forno a Lenha</h3>
+        <p>Assadas a 450°C em forno a lenha tradicional, ficam prontas em apenas 90 segundos.</p>
+      </div>
+      <div class="dif-card">
+        <span class="dif-icon">🚀</span>
+        <h3>Entrega Rápida</h3>
+        <p>Entregamos em até 40 minutos ou a pizza é por nossa conta. Pontualidade garantida.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHAMADA PARA PEDIDO ───────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <div class="cta-texto">
+        <h2>Pronto para pedir?</h2>
+        <p>Monte seu pedido agora e receba em casa em até 40 minutos!</p>
+      </div>
+      <div class="cta-botoes">
+        <a href="{{ url_for('pedidos') }}" class="btn btn-primary btn-grande">
+          🛒 Fazer Pedido Online
+        </a>
+        <a href="https://wa.me/{{ info.whatsapp }}" target="_blank" class="btn btn-whatsapp btn-grande">
+          💬 Pedir pelo WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

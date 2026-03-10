@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block titulo %}Contato – Pizzaria Sabor da Itália{% endblock %}
+
+{% block conteudo %}
+
+<!-- ── CABEÇALHO ─────────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="container">
+    <p class="secao-tag">Fale Conosco</p>
+    <h1 class="page-titulo">Entre em Contato</h1>
+    <p class="page-desc">Ficou com dúvida, sugestão ou elogio? Adoramos ouvir você!</p>
+  </div>
+</div>
+
+<!-- ── CONTEÚDO PRINCIPAL ───────────────────────────────────────── -->
+<section class="contato-secao">
+  <div class="container">
+    <div class="contato-grid">
+
+      <!-- Formulário de contato -->
+      <div class="formulario-box">
+        <h2>Envie uma Mensagem</h2>
+
+        <!-- Mensagem de sucesso -->
+        {% if mensagem_enviada %}
+        <div class="alerta alerta-sucesso">
+          ✅ Mensagem enviada com sucesso! Retornaremos em até 24 horas.
+        </div>
+        {% endif %}
+
+        <!-- Mensagem de erro -->
+        {% if erro %}
+        <div class="alerta alerta-erro">
+          ❌ {{ erro }}
+        </div>
+        {% endif %}
+
+        <!-- Formulário (método POST para o Flask) -->
+        <form method="POST" action="{{ url_for('contato') }}" class="formulario">
+
+          <div class="form-linha">
+            <div class="form-grupo">
+              <label for="nome">Nome completo *</label>
+              <input type="text" id="nome" name="nome" placeholder="Seu nome"
+                     required minlength="2" />
+            </div>
+            <div class="form-grupo">
+              <label for="email">E-mail *</label>
+              <input type="email" id="email" name="email" placeholder="seu@email.com"
+                     required />
+            </div>
+          </div>
+
+          <div class="form-grupo">
+            <label for="assunto">Assunto</label>
+            <select id="assunto" name="assunto">
+              <option value="">Selecione um assunto</option>
+              <option value="elogio">Elogio</option>
+              <option value="sugestao">Sugestão</option>
+              <option value="reclamacao">Reclamação</option>
+              <option value="pedido">Informações sobre pedido</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="form-grupo">
+            <label for="mensagem">Mensagem *</label>
+            <textarea id="mensagem" name="mensagem" rows="5"
+                      placeholder="Escreva sua mensagem aqui..." required
+                      minlength="10"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-grande">
+            📩 Enviar Mensagem
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Informações de contato -->
+      <div class="contato-infos">
+        <h2>Informações</h2>
+
+        <div class="info-item">
+          <span class="info-icon">📍</span>
+          <div>
+            <strong>Endereço</strong>
+            <span>{{ info.endereco }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon">📞</span>
+          <div>
+            <strong>Telefone</strong>
+            <span>{{ info.telefone }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon">💬</span>
+          <div>
+            <strong>WhatsApp</strong>
+            <a href="https://wa.me/{{ info.whatsapp }}" target="_blank">
+              Chamar no WhatsApp →
+            </a>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon">✉️</span>
+          <div>
+            <strong>E-mail</strong>
+            <span>{{ info.email }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon">🕐</span>
+          <div>
+            <strong>Horário de Funcionamento</strong>
+            <span>{{ info.horario }}</span>
+          </div>
+        </div>
+
+        <!-- Botão WhatsApp destacado -->
+        <a href="https://wa.me/{{ info.whatsapp }}?text=Olá! Gostaria de fazer um pedido."
+           target="_blank" class="btn btn-whatsapp btn-full btn-grande" style="margin-top:24px;">
+          💬 Chamar no WhatsApp
+        </a>
+
+        <!-- Google Maps incorporado (iframe) -->
+        <div class="mapa-container">
+          <h3>Nossa Localização</h3>
+          <div class="mapa-placeholder">
+            <span>📍</span>
+            <p>Rua das Pizzas, 247<br />Bela Vista – São Paulo, SP</p>
+            <a href="https://maps.google.com/?q=Bela+Vista+Sao+Paulo"
+               target="_blank" class="btn btn-outline-dark btn-sm">
+              Abrir no Google Maps
+            </a>
+          </div>
+          <!--
+            Em produção, substitua o div acima por um iframe real do Google Maps:
+            <iframe
+              src="https://www.google.com/maps/embed?pb=SEU_EMBED_AQUI"
+              width="100%" height="250" style="border:0; border-radius:12px;"
+              allowfullscreen loading="lazy">
+            </iframe>
+          -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

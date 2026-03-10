@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block titulo %}Fazer Pedido – Pizzaria Sabor da Itália{% endblock %}
+
+{% block conteudo %}
+
+<!-- ── CABEÇALHO ─────────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="container">
+    <p class="secao-tag">Monte seu Pedido</p>
+    <h1 class="page-titulo">Fazer Pedido</h1>
+    <p class="page-desc">Escolha suas pizzas, adicione ao carrinho e finalize!</p>
+  </div>
+</div>
+
+<!-- ── ÁREA DE PEDIDOS ───────────────────────────────────────────── -->
+<section class="pedidos-secao">
+  <div class="container">
+    <div class="pedidos-layout">
+
+      <!-- Lista de pizzas disponíveis -->
+      <div class="lista-pizzas">
+        <h2>Escolha suas Pizzas</h2>
+
+        <!-- Filtro rápido -->
+        <div class="filtros" id="filtrosPedido">
+          <button class="filtro ativo" data-cat="todos">Todas</button>
+          <button class="filtro" data-cat="tradicionais">Tradicionais</button>
+          <button class="filtro" data-cat="especiais">Especiais</button>
+          <button class="filtro" data-cat="doces">Doces</button>
+          <button class="filtro" data-cat="bebidas">Bebidas</button>
+        </div>
+
+        <!-- Cards de pizza para pedido -->
+        <div class="pizzas-pedido-grid" id="pizzasPedido">
+          {% for pizza in pizzas %}
+          <div class="pizza-pedido-card" data-cat="{{ pizza.categoria }}"
+               data-id="{{ pizza.id }}"
+               data-nome="{{ pizza.nome }}"
+               data-preco="{{ pizza.preco }}">
+            <div class="pizza-pedido-emoji">{{ pizza.emoji }}</div>
+            <div class="pizza-pedido-info">
+              <div class="pizza-pedido-header">
+                <h3>{{ pizza.nome }}</h3>
+                <span class="pizza-preco-destaque">
+                  R$ {{ "%.2f"|format(pizza.preco)|replace(".", ",") }}
+                </span>
+              </div>
+              <p>{{ pizza.descricao }}</p>
+            </div>
+            <!-- Controles de quantidade -->
+            <div class="pizza-pedido-controles">
+              <button class="btn-qtd btn-menos" onclick="alterarQtd({{ pizza.id }}, -1)">−</button>
+              <span class="qtd-display" id="qtd-{{ pizza.id }}">0</span>
+              <button class="btn-qtd btn-mais" onclick="alterarQtd({{ pizza.id }}, +1)">+</button>
+              <button class="btn-adicionar" onclick="adicionarAoCarrinho({{ pizza.id }})">
+                + Adicionar
+              </button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Carrinho lateral -->
+      <div class="carrinho-lateral" id="carrinhoLateral">
+        <div class="carrinho-header">
+          <h2>🛒 Seu Pedido</h2>
+          <span class="carrinho-count" id="carrinhoCount">0 itens</span>
+        </div>
+
+        <!-- Dados do cliente -->
+        <div class="cliente-form">
+          <div class="form-grupo">
+            <label>Seu nome *</label>
+            <input type="text" id="clienteNome" placeholder="João Silva" />
+          </div>
+          <div class="form-grupo">
+            <label>Telefone</label>
+            <input type="tel" id="clienteTel" placeholder="(11) 9 9999-9999" />
+          </div>
+          <div class="form-grupo">
+            <label>Tipo de entrega</label>
+            <select id="tipoEntrega">
+              <option value="entrega">🛵 Entrega em casa</option>
+              <option value="retirada">🏠 Retirar no local</option>
+            </select>
+          </div>
+          <div class="form-grupo" id="grupoEndereco">
+            <label>Endereço de entrega</label>
+            <input type="text" id="clienteEndereco" placeholder="Rua, número, bairro" />
+          </div>
+        </div>
+
+        <!-- Itens do carrinho -->
+        <div class="carrinho-itens" id="carrinhoItens">
+          <div class="carrinho-vazio" id="carrinhoVazio">
+            <span>🍕</span>
+            <p>Seu carrinho está vazio.<br />Adicione uma pizza!</p>
+          </div>
+        </div>
+
+        <!-- Totais e ação -->
+        <div class="carrinho-rodape" id="carrinhoRodape" style="display:none;">
+          <div class="linha-total">
+            <span>Subtotal</span>
+            <span id="subtotal">R$ 0,00</span>
+          </div>
+          <div class="linha-total">
+            <span>Taxa de entrega</span>
+            <span id="taxaEntrega">R$ 5,00</span>
+          </div>
+          <div class="linha-total total-final">
+            <strong>Total</strong>
+            <strong id="totalFinal">R$ 5,00</strong>
+          </div>
+          <button class="btn btn-primary btn-full btn-grande"
+                  id="btnFinalizar" onclick="finalizarPedido()">
+            ✅ Finalizar Pedido
+          </button>
+          <button class="btn btn-outline-dark btn-full" onclick="limparCarrinho()">
+            🗑️ Limpar Carrinho
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MODAL DE CONFIRMAÇÃO ──────────────────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-icone">✅</div>
+    <h2>Pedido Confirmado!</h2>
+    <p id="modalMensagem">Seu pedido foi recebido com sucesso!</p>
+    <div class="modal-info" id="modalInfo"></div>
+    <button class="btn btn-primary btn-grande" onclick="fecharModal()">
+      🍕 Fazer Novo Pedido
+    </button>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-dark">
+      Voltar ao Início
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // ── Dados das pizzas vindos do Flask ──────────────────────────────
+  // O Flask injeta as pizzas como JSON no JavaScript
+  const PIZZAS_DATA = {{ pizzas | tojson }};
+
+  // Estado do carrinho (objeto em memória)
+  let carrinho = {};
+  let quantidades = {};
+
+  // ── Controle de quantidade na lista ──────────────────────────────
+  function alterarQtd(id, delta) {
+    quantidades[id] = Math.max(0, (quantidades[id] || 0) + delta);
+    document.getElementById(`qtd-${id}`).textContent = quantidades[id];
+  }
+
+  // ── Adicionar pizza ao carrinho ───────────────────────────────────
+  function adicionarAoCarrinho(id) {
+    const qtd = quantidades[id] || 0;
+    if (qtd === 0) {
+      mostrarToast('⚠️ Selecione a quantidade antes de adicionar!');
+      return;
+    }
+
+    const pizza = PIZZAS_DATA.find(p => p.id === id);
+    if (!pizza) return;
+
+    if (carrinho[id]) {
+      carrinho[id].quantidade += qtd;
+    } else {
+      carrinho[id] = { ...pizza, quantidade: qtd };
+    }
+
+    // Zera a quantidade na tela após adicionar
+    quantidades[id] = 0;
+    document.getElementById(`qtd-${id}`).textContent = '0';
+
+    atualizarCarrinho();
+    mostrarToast(`✅ ${pizza.nome} adicionada ao carrinho!`);
+  }
+
+  // ── Atualizar exibição do carrinho ────────────────────────────────
+  function atualizarCarrinho() {
+    const itens      = Object.values(carrinho);
+    const total      = itens.reduce((s, i) => s + i.preco * i.quantidade, 0);
+    const qtdTotal   = itens.reduce((s, i) => s + i.quantidade, 0);
+    const tipoEntrega = document.getElementById('tipoEntrega').value;
+    const taxa       = tipoEntrega === 'entrega' ? 5 : 0;
+
+    // Atualiza contador
+    document.getElementById('carrinhoCount').textContent =
+      `${qtdTotal} ${qtdTotal === 1 ? 'item' : 'itens'}`;
+
+    // Atualiza totais
+    document.getElementById('subtotal').textContent    = formatarPreco(total);
+    document.getElementById('taxaEntrega').textContent = taxa > 0 ? formatarPreco(taxa) : 'Grátis';
+    document.getElementById('totalFinal').textContent  = formatarPreco(total + taxa);
+
+    const container = document.getElementById('carrinhoItens');
+    const rodape    = document.getElementById('carrinhoRodape');
+    const vazio     = document.getElementById('carrinhoVazio');
+
+    if (itens.length === 0) {
+      vazio.style.display  = '';
+      rodape.style.display = 'none';
+      container.innerHTML  = '';
+      container.appendChild(vazio);
+      return;
+    }
+
+    vazio.style.display  = 'none';
+    rodape.style.display = '';
+
+    // Renderiza cada item do carrinho
+    container.innerHTML = itens.map(item => `
+      <div class="carrinho-item">
+        <div class="item-emoji">${item.emoji}</div>
+        <div class="item-detalhes">
+          <span class="item-nome">${item.nome}</span>
+          <span class="item-subtotal">${formatarPreco(item.preco * item.quantidade)}</span>
+        </div>
+        <div class="item-qtd-ctrl">
+          <button onclick="mudarQtdCarrinho(${item.id}, -1)">−</button>
+          <span>${item.quantidade}</span>
+          <button onclick="mudarQtdCarrinho(${item.id}, +1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Alterar quantidade de item já no carrinho ─────────────────────
+  function mudarQtdCarrinho(id, delta) {
+    if (!carrinho[id]) return;
+    carrinho[id].quantidade += delta;
+    if (carrinho[id].quantidade <= 0) delete carrinho[id];
+    atualizarCarrinho();
+  }
+
+  // ── Limpar carrinho ───────────────────────────────────────────────
+  function limparCarrinho() {
+    carrinho = {};
+    atualizarCarrinho();
+    mostrarToast('🗑️ Carrinho limpo!');
+  }
+
+  // ── Finalizar pedido (envia para o Flask via fetch) ───────────────
+  function finalizarPedido() {
+    const nome = document.getElementById('clienteNome').value.trim();
+    if (!nome) {
+      mostrarToast('⚠️ Por favor, informe seu nome!');
+      document.getElementById('clienteNome').focus();
+      return;
+    }
+
+    const itens = Object.values(carrinho).map(i => ({
+      id:         i.id,
+      nome:       i.nome,
+      preco:      i.preco,
+      quantidade: i.quantidade,
+    }));
+
+    if (itens.length === 0) {
+      mostrarToast('⚠️ Adicione pelo menos uma pizza!');
+      return;
+    }
+
+    const payload = {
+      nome,
+      telefone:     document.getElementById('clienteTel').value,
+      tipo_entrega: document.getElementById('tipoEntrega').value,
+      endereco:     document.getElementById('clienteEndereco').value,
+      itens,
+    };
+
+    // Envia o pedido para a API Flask
+    fetch('/api/pedido', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.sucesso) {
+        document.getElementById('modalMensagem').textContent = data.mensagem;
+        document.getElementById('modalInfo').innerHTML = `
+          <p>👤 Cliente: <strong>${nome}</strong></p>
+          <p>💰 Total pago: <strong>${formatarPreco(data.total + (payload.tipo_entrega === 'entrega' ? 5 : 0))}</strong></p>
+        `;
+        document.getElementById('modalOverlay').style.display = 'flex';
+        limparCarrinho();
+      } else {
+        mostrarToast('❌ ' + data.mensagem);
+      }
+    })
+    .catch(() => mostrarToast('❌ Erro ao enviar pedido. Tente novamente.'));
+  }
+
+  // ── Fechar modal ──────────────────────────────────────────────────
+  function fecharModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+  }
+
+  // ── Filtro de categorias ──────────────────────────────────────────
+  document.querySelectorAll('#filtrosPedido .filtro').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filtrosPedido .filtro').forEach(f => f.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      const cat = btn.dataset.cat;
+      document.querySelectorAll('.pizza-pedido-card').forEach(card => {
+        card.style.display = (cat === 'todos' || card.dataset.cat === cat) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── Mostrar/ocultar campo de endereço ─────────────────────────────
+  document.getElementById('tipoEntrega').addEventListener('change', function () {
+    const grupo = document.getElementById('grupoEndereco');
+    grupo.style.display = this.value === 'entrega' ? '' : 'none';
+    atualizarCarrinho();
+  });
+
+  // ── Utilitário: formatar preço ────────────────────────────────────
+  function formatarPreco(valor) {
+    return 'R$ ' + valor.toFixed(2).replace('.', ',');
+  }
+
+  // ── Pré-selecionar pizza via URL (?pizza=ID) ──────────────────────
+  const params  = new URLSearchParams(window.location.search);
+  const pizzaId = parseInt(params.get('pizza'));
+  if (pizzaId) {
+    quantidades[pizzaId] = 1;
+    const el = document.getElementById(`qtd-${pizzaId}`);
+    if (el) el.textContent = '1';
+    adicionarAoCarrinho(pizzaId);
+  }
+</script>
+{% endblock %}

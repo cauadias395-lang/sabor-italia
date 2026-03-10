@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cardápio – Pizzaria Sabor da Itália{% endblock %}
+
+{% block conteudo %}
+
+<!-- ── CABEÇALHO DA PÁGINA ──────────────────────────────────────── -->
+<div class="page-header">
+  <div class="container">
+    <p class="secao-tag">Nossa Culinária</p>
+    <h1 class="page-titulo">Nosso Cardápio</h1>
+    <p class="page-desc">Pizzas assadas em forno a lenha, prontas em menos de 2 minutos</p>
+  </div>
+</div>
+
+<!-- ── FILTROS DE CATEGORIA ─────────────────────────────────────── -->
+<section class="cardapio-secao">
+  <div class="container">
+
+    <!-- Botões de filtro -->
+    <div class="filtros" id="filtros">
+      <button class="filtro ativo" data-cat="todos">🍽️ Todos</button>
+      {% for chave, cat in categorias.items() %}
+      <button class="filtro" data-cat="{{ chave }}">
+        {{ cat.emoji }} {{ cat.label }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Listagem por categoria -->
+    {% for chave, cat in categorias.items() %}
+    <div class="categoria-bloco" id="cat-{{ chave }}">
+      <div class="categoria-titulo">
+        <span>{{ cat.emoji }}</span>
+        <h2>{{ cat.label }}</h2>
+        <span class="cat-count">{{ cat.itens|length }} itens</span>
+      </div>
+
+      <div class="pizzas-grid">
+        {% for pizza in cat.itens %}
+        <div class="pizza-card pizza-item" data-cat="{{ pizza.categoria }}">
+          <div class="pizza-img">{{ pizza.emoji }}</div>
+          <div class="pizza-info">
+            <div class="pizza-header">
+              <h3>{{ pizza.nome }}</h3>
+              {% if pizza.mais_vendida %}
+              <span class="pizza-badge mais-vendida">⭐ Top</span>
+              {% endif %}
+            </div>
+            <p>{{ pizza.descricao }}</p>
+            <div class="pizza-footer">
+              <span class="pizza-preco">
+                R$ {{ "%.2f"|format(pizza.preco)|replace(".", ",") }}
+              </span>
+              <a href="{{ url_for('pedidos') }}?pizza={{ pizza.id }}"
+                 class="btn btn-primary btn-sm">
+                + Pedir
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+</section>
+
+<!-- ── BANNER PEDIDO ─────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <div class="cta-texto">
+        <h2>Achou sua favorita?</h2>
+        <p>Faça seu pedido agora mesmo e receba quentinha em casa!</p>
+      </div>
+      <div class="cta-botoes">
+        <a href="{{ url_for('pedidos') }}" class="btn btn-primary btn-grande">
+          🛒 Fazer Pedido
+        </a>
+        <a href="https://wa.me/{{ info.whatsapp }}" target="_blank" class="btn btn-whatsapp btn-grande">
+          💬 Pedir pelo WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Filtro de categorias no cardápio
+  const filtros   = document.querySelectorAll('.filtro');
+  const blocos    = document.querySelectorAll('.categoria-bloco');
+  const itens     = document.querySelectorAll('.pizza-item');
+
+  filtros.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Marca o filtro ativo
+      filtros.forEach(f => f.classList.remove('ativo'));
+      btn.classList.add('ativo');
+
+      const cat = btn.dataset.cat;
+
+      if (cat === 'todos') {
+        // Mostra todos os blocos
+        blocos.forEach(b => b.style.display = '');
+      } else {
+        // Mostra apenas o bloco da categoria selecionada
+        blocos.forEach(b => {
+          b.style.display = b.id === `cat-${cat}` ? '' : 'none';
+        });
+      }
+    });
+  });
+</script>
+{% endblock %}

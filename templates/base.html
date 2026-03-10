@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block titulo %}Pizzaria Sabor da Itália{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ── NAVBAR ──────────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+
+      <!-- Logo -->
+      <a href="{{ url_for('index') }}" class="nav-logo">
+        <span class="logo-icon">🍕</span>
+        <span>Sabor da Itália</span>
+      </a>
+
+      <!-- Links de navegação -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index') }}"    class="{% if request.endpoint == 'index'    %}ativo{% endif %}">Início</a></li>
+        <li><a href="{{ url_for('cardapio') }}" class="{% if request.endpoint == 'cardapio' %}ativo{% endif %}">Cardápio</a></li>
+        <li><a href="{{ url_for('sobre') }}"    class="{% if request.endpoint == 'sobre'    %}ativo{% endif %}">Sobre</a></li>
+        <li><a href="{{ url_for('contato') }}"  class="{% if request.endpoint == 'contato'  %}ativo{% endif %}">Contato</a></li>
+        <li><a href="{{ url_for('pedidos') }}"  class="btn-nav">🛒 Fazer Pedido</a></li>
+      </ul>
+
+      <!-- Botão menu mobile -->
+      <button class="hamburger" id="hamburger" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
+
+    </div>
+  </nav>
+
+  <!-- ── CONTEÚDO DA PÁGINA ───────────────────────────────────────── -->
+  <main>
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <!-- ── FOOTER ──────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+
+        <!-- Marca -->
+        <div class="footer-brand">
+          <div class="footer-logo">🍕 Sabor da Itália</div>
+          <p>Tradição italiana desde {{ info.fundacao }}.<br />
+             Massa artesanal, ingredientes frescos<br />e amor em cada pizza.</p>
+        </div>
+
+        <!-- Links rápidos -->
+        <div class="footer-col">
+          <h4>Navegação</h4>
+          <ul>
+            <li><a href="{{ url_for('index') }}">Início</a></li>
+            <li><a href="{{ url_for('cardapio') }}">Cardápio</a></li>
+            <li><a href="{{ url_for('sobre') }}">Sobre nós</a></li>
+            <li><a href="{{ url_for('contato') }}">Contato</a></li>
+            <li><a href="{{ url_for('pedidos') }}">Fazer Pedido</a></li>
+          </ul>
+        </div>
+
+        <!-- Horários -->
+        <div class="footer-col">
+          <h4>Horário</h4>
+          <ul>
+            <li>Seg–Qui: 18h às 23h</li>
+            <li>Sex–Sáb: 18h às 00h</li>
+            <li>Domingo: 12h às 22h</li>
+          </ul>
+        </div>
+
+        <!-- Contato -->
+        <div class="footer-col">
+          <h4>Contato</h4>
+          <ul>
+            <li>📞 {{ info.telefone }}</li>
+            <li>✉️ {{ info.email }}</li>
+            <li>📍 Bela Vista, São Paulo</li>
+            <li>
+              <a href="https://wa.me/{{ info.whatsapp }}" target="_blank" class="link-whatsapp">
+                💬 WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Linha inferior -->
+      <div class="footer-bottom">
+        <p>© {{ info.fundacao }} – 2024 {{ info.nome }}. Todos os direitos reservados.</p>
+        <p>Feito com ❤️ e muito queijo</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── BOTÃO VOLTAR AO TOPO ─────────────────────────────────────── -->
+  <button class="btn-topo" id="btnTopo" title="Voltar ao topo">↑</button>
+
+  <!-- ── TOAST DE NOTIFICAÇÃO ─────────────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Script principal -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+  <!-- Bloco extra de scripts por página -->
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block titulo %}Sobre Nós – Pizzaria Sabor da Itália{% endblock %}
+
+{% block conteudo %}
+
+<!-- ── CABEÇALHO ─────────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="container">
+    <p class="secao-tag">Nossa História</p>
+    <h1 class="page-titulo">Sobre a Pizzaria</h1>
+    <p class="page-desc">Mais de {{ 2024 - info.fundacao }} anos servindo a melhor pizza da cidade</p>
+  </div>
+</div>
+
+<!-- ── HISTÓRIA ──────────────────────────────────────────────────── -->
+<section class="sobre-secao">
+  <div class="container">
+    <div class="sobre-grid">
+
+      <!-- Texto -->
+      <div class="sobre-texto">
+        <p class="secao-tag">Nossa Origem</p>
+        <h2 class="secao-titulo">Uma Paixão que Virou Tradição</h2>
+        <p>
+          Fundada em <strong>{{ info.fundacao }}</strong> pela família Rosetti, a
+          <strong>Pizzaria Sabor da Itália</strong> nasceu de um sonho simples:
+          trazer para o Brasil o sabor autêntico da pizza napolitana,
+          feita do jeito que aprendemos com nossos avós em Nápoles.
+        </p>
+        <p>
+          Tudo começou em uma pequena casa no bairro Bela Vista, com um forno
+          a lenha artesanal e receitas guardadas a sete chaves. Hoje, mais de
+          <strong>{{ 2024 - info.fundacao }} anos depois</strong>, continuamos
+          com a mesma receita original de massa, fermentada naturalmente por
+          48 horas.
+        </p>
+        <p>
+          Nossos ingredientes chegam frescos semanalmente — tomate San Marzano,
+          mozzarella di bufala e azeite extra virgem — garantindo um sabor
+          único que nossos clientes reconhecem na primeira mordida.
+        </p>
+      </div>
+
+      <!-- Cards de fotos (simuladas com emojis) -->
+      <div class="sobre-fotos">
+        <div class="foto-card foto-grande">
+          <div class="foto-placeholder">
+            <span>🍕</span>
+            <p>Nosso Forno a Lenha</p>
+          </div>
+        </div>
+        <div class="foto-card foto-pequena">
+          <div class="foto-placeholder claro">
+            <span>👨‍🍳</span>
+            <p>Pizzaiolo Mestre</p>
+          </div>
+        </div>
+        <div class="foto-card foto-pequena">
+          <div class="foto-placeholder escuro">
+            <span>🏠</span>
+            <p>Nosso Ambiente</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── NÚMEROS ────────────────────────────────────────────────────── -->
+<section class="numeros-secao">
+  <div class="container">
+    <div class="numeros-grid">
+      <div class="numero-item">
+        <span class="numero">{{ 2024 - info.fundacao }}+</span>
+        <span class="numero-label">Anos de história</span>
+      </div>
+      <div class="numero-item">
+        <span class="numero">50+</span>
+        <span class="numero-label">Sabores no cardápio</span>
+      </div>
+      <div class="numero-item">
+        <span class="numero">500+</span>
+        <span class="numero-label">Pizzas por semana</span>
+      </div>
+      <div class="numero-item">
+        <span class="numero">4.9★</span>
+        <span class="numero-label">Avaliação média</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── VALORES ────────────────────────────────────────────────────── -->
+<section class="valores-secao">
+  <div class="container">
+    <div class="secao-header">
+      <p class="secao-tag">O que nos move</p>
+      <h2 class="secao-titulo">Nossos Valores</h2>
+    </div>
+    <div class="valores-grid">
+      <div class="valor-card">
+        <span class="valor-icon">❤️</span>
+        <h3>Paixão</h3>
+        <p>Cada pizza é feita com amor e dedicação, como se fosse para a nossa própria família.</p>
+      </div>
+      <div class="valor-card">
+        <span class="valor-icon">✅</span>
+        <h3>Qualidade</h3>
+        <p>Ingredientes frescos, selecionados diariamente. Nunca abrimos mão da qualidade.</p>
+      </div>
+      <div class="valor-card">
+        <span class="valor-icon">🤝</span>
+        <h3>Tradição</h3>
+        <p>Receitas passadas de geração em geração, preservando a autenticidade italiana.</p>
+      </div>
+      <div class="valor-card">
+        <span class="valor-icon">😊</span>
+        <h3>Satisfação</h3>
+        <p>Seu sorriso ao provar nossa pizza é o nosso maior prêmio. Cliente feliz é tudo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
